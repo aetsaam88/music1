@@ -1,286 +1,603 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pro Music Player</title>
-
-  <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: 'Segoe UI', sans-serif;
-      background: linear-gradient(135deg, #1db954, #191414);
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-    }
-
-    .player {
-      width: 380px;
-      background: rgba(0,0,0,0.85);
-      border-radius: 20px;
-      padding: 20px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
-      backdrop-filter: blur(10px);
-    }
-
-    .cover {
-      width: 100%;
-      height: 200px;
-      border-radius: 15px;
-      background-size: cover;
-      background-position: center;
-      margin-bottom: 15px;
-    }
-
-    .song-details {
-      text-align: center;
-    }
-
-    .song-details h3 { margin: 5px 0; }
-    .song-details p { margin: 0; font-size: 14px; opacity: 0.7; }
-
-    .progress-container {
-      width: 100%;
-      height: 6px;
-      background: #444;
-      border-radius: 5px;
-      margin: 15px 0;
-      cursor: pointer;
-    }
-
-    .progress {
-      height: 100%;
-      width: 0%;
-      background: #1db954;
-      border-radius: 5px;
-    }
-
-    .time {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      opacity: 0.7;
-    }
-
-    .controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: 15px 0;
-    }
-
-    .controls button {
-      background: none;
-      border: none;
-      color: white;
-      font-size: 20px;
-      cursor: pointer;
-    }
-
-    .play-btn {
-      background: #1db954;
-      border-radius: 50%;
-      padding: 10px 15px;
-      font-size: 22px;
-    }
-
-    .volume-container {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    input[type="range"] {
-      width: 100%;
-    }
-
-    .playlist {
-      margin-top: 15px;
-      max-height: 150px;
-      overflow-y: auto;
-      border-top: 1px solid #333;
-      padding-top: 10px;
-    }
-
-    .playlist-item {
-      padding: 8px;
-      border-radius: 8px;
-      cursor: pointer;
-      font-size: 14px;
-    }
-
-    .playlist-item:hover {
-      background: rgba(255,255,255,0.1);
-    }
-
-    .active {
-      background: #1db954;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedServices Pro - Complete Healthcare Solutions</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brandBlue: '#1285AC',
+                        brandGray: '#585858',
+                    }
+                }
+            }
+        }
+    </script>
 </head>
+<body class="bg-gray-50 text-brandGray font-sans antialiased">
 
-<body>
+    <!-- 1. Navbar -->
+    <nav class="sticky top-0 z-50 bg-brandBlue text-white shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-20">
+            <a href="#home" class="flex items-center space-x-2 text-2xl font-bold tracking-tight">
+                <span>⚕️</span>
+                <span>MedServices Pro</span>
+            </a>
 
-<div class="player">
-  <div class="cover" id="cover"></div>
+            <div class="hidden md:flex items-center space-x-8 text-base font-medium">
+                <a href="#home" class="hover:text-gray-200 transition">Home</a>
+                <a href="#services" class="hover:text-gray-200 transition">Services</a>
+                <a href="#benefits" class="hover:text-gray-200 transition">Benefits</a>
+                <button onclick="openModal()" class="bg-white text-brandBlue px-5 py-2.5 rounded-full font-semibold hover:bg-gray-100 transition shadow-sm">
+                    Contact Us
+                </button>
+            </div>
 
-  <div class="song-details">
-    <h3 id="title"></h3>
-    <p id="artist"></p>
-  </div>
+            <!-- Mobile menu button -->
+            <button onclick="toggleMobileMenu()" class="md:hidden text-white focus:outline-none">
+                <svg className="h-7 w-7" id="menu-icon" class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+            </button>
+        </div>
 
-  <div class="progress-container" id="progressContainer">
-    <div class="progress" id="progress"></div>
-  </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-brandBlue border-t border-cyan-700 px-4 pt-2 pb-6 space-y-3">
+            <a href="#home" onclick="toggleMobileMenu()" class="block py-2 text-white font-medium">Home</a>
+            <a href="#services" onclick="toggleMobileMenu()" class="block py-2 text-white font-medium">Services</a>
+            <a href="#benefits" onclick="toggleMobileMenu()" class="block py-2 text-white font-medium">Benefits</a>
+            <button onclick="toggleMobileMenu(); openModal();" class="w-full text-center bg-white text-brandBlue py-3 rounded-md font-bold shadow">
+                Get Started
+            </button>
+        </div>
+    </nav>
 
-  <div class="time">
-    <span id="current">0:00</span>
-    <span id="duration">0:00</span>
-  </div>
+    <!-- 2. Hero Section -->
+    <section id="home" class="relative bg-gradient-to-r from-brandBlue to-brandGray text-white py-24 lg:py-32 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-5xl mx-auto text-center space-y-8">
+            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight leading-tight">
+                Comprehensive Healthcare Practice Solutions
+            </h1>
+            <p class="text-lg sm:text-xl max-w-3xl mx-auto text-gray-100 font-light leading-relaxed">
+                From medical billing and provider credentialing to virtual scribes and digital marketing — we elevate clinical operations and practice profitability.
+            </p>
+            <div class="pt-4 flex flex-col sm:flex-row justify-center gap-4">
+                <button onclick="openModal()" class="bg-white text-brandBlue font-bold text-lg px-8 py-4 rounded-full shadow-lg hover:bg-gray-100 transition transform hover:-translate-y-0.5">
+                    Explore Practice Support
+                </button>
+                <a href="#services" class="border-2 border-white text-white font-bold text-lg px-8 py-4 rounded-full hover:bg-white hover:text-brandBlue transition inline-block">
+                    View Services
+                </a>
+            </div>
+        </div>
+    </section>
 
-  <div class="controls">
-    <button id="prev">⏮</button>
-    <button id="play" class="play-btn">▶</button>
-    <button id="next">⏭</button>
-  </div>
+    <!-- 3. Elevate Practice Section -->
+    <section class="py-16 bg-white border-b border-gray-200">
+        <div class="max-w-5xl mx-auto px-4 text-center space-y-4">
+            <h2 class="text-3xl sm:text-4xl font-bold text-brandBlue">Elevate Your Medical Practice</h2>
+            <p class="text-lg text-brandGray max-w-3xl mx-auto leading-relaxed">
+                Healthcare providers face growing operational pressures. Our integrated clinical, financial, and digital solutions simplify administrative workloads, letting you dedicate maximum energy to patient care.
+            </p>
+        </div>
+    </section>
 
-  <div class="volume-container">
-    🔊
-    <input type="range" id="volume" min="0" max="1" step="0.01">
-  </div>
+    <!-- 4. Client Services Cards Grid -->
+    <section id="services" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center mb-16 space-y-3">
+            <h2 class="text-3xl sm:text-4xl font-bold text-brandBlue">Client Services</h2>
+            <p class="text-gray-600 text-lg">Tailored operational support for modern healthcare organizations</p>
+        </div>
 
-  <div class="playlist" id="playlist"></div>
-</div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
 
-<audio id="audio"></audio>
+            <!-- Card 1 -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col">
+                <div class="h-48 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=800&auto=format&fit=crop&q=80" alt="Billing and Coding" class="w-full h-full object-cover transform hover:scale-105 transition duration-500">
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-brandBlue mb-2">Billing and Coding Services</h3>
+                        <p class="text-sm text-brandGray leading-relaxed">Our comprehensive medical billing and coding solutions streamline your revenue cycle management, minimize claim rejections, and accelerate reimbursement velocity.</p>
+                    </div>
+                    <button onclick="openModal('Billing and Coding Services')" class="w-full py-2.5 px-4 bg-brandBlue text-white rounded-lg font-semibold hover:bg-cyan-800 transition text-sm">
+                        Request Service
+                    </button>
+                </div>
+            </div>
 
-<script>
-  const songs = [
-    {
-      title: "Song 1",
-      artist: "Artist 1",
-      src: "songs/song1.mp3",
-      cover: "https://picsum.photos/400?1"
-    },
-    {
-      title: "Song 2",
-      artist: "Artist 2",
-      src: "songs/song2.mp3",
-      cover: "https://picsum.photos/400?2"
-    },
-    {
-      title: "Song 3",
-      artist: "Artist 3",
-      src: "songs/song3.mp3",
-      cover: "https://picsum.photos/400?3"
-    }
-  ];
+            <!-- Card 2 -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col">
+                <div class="h-48 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=800&auto=format&fit=crop&q=80" alt="Credentialing" class="w-full h-full object-cover transform hover:scale-105 transition duration-500">
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-brandBlue mb-2">Credentialing Services</h3>
+                        <p class="text-sm text-brandGray leading-relaxed">Accelerate insurance network enrollment and maintain continuous provider compliance with our dedicated credentialing experts.</p>
+                    </div>
+                    <button onclick="openModal('Credentialing Services')" class="w-full py-2.5 px-4 bg-brandBlue text-white rounded-lg font-semibold hover:bg-cyan-800 transition text-sm">
+                        Request Service
+                    </button>
+                </div>
+            </div>
 
-  const audio = document.getElementById("audio");
-  const playBtn = document.getElementById("play");
-  const prevBtn = document.getElementById("prev");
-  const nextBtn = document.getElementById("next");
-  const title = document.getElementById("title");
-  const artist = document.getElementById("artist");
-  const progress = document.getElementById("progress");
-  const progressContainer = document.getElementById("progressContainer");
-  const volume = document.getElementById("volume");
-  const playlist = document.getElementById("playlist");
-  const cover = document.getElementById("cover");
-  const currentTimeEl = document.getElementById("current");
-  const durationEl = document.getElementById("duration");
+            <!-- Card 3 -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col">
+                <div class="h-48 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=800&auto=format&fit=crop&q=80" alt="Virtual Assistant" class="w-full h-full object-cover transform hover:scale-105 transition duration-500">
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-brandBlue mb-2">Virtual Assistant Services</h3>
+                        <p class="text-sm text-brandGray leading-relaxed">Optimize daily administrative operations with trained healthcare virtual assistants who handle front-desk, scheduling, and back-office duties.</p>
+                    </div>
+                    <button onclick="openModal('Virtual Assistant Services')" class="w-full py-2.5 px-4 bg-brandBlue text-white rounded-lg font-semibold hover:bg-cyan-800 transition text-sm">
+                        Request Service
+                    </button>
+                </div>
+            </div>
 
-  let index = 0;
+            <!-- Card 4 -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col">
+                <div class="h-48 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=800&auto=format&fit=crop&q=80" alt="Virtual Medical Scribe" class="w-full h-full object-cover transform hover:scale-105 transition duration-500">
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-brandBlue mb-2">Virtual Medical Scribe Services</h3>
+                        <p class="text-sm text-brandGray leading-relaxed">Free up clinical hours and enhance chart completeness with remote HIPAA-certified medical scribes managing real-time EMR charting.</p>
+                    </div>
+                    <button onclick="openModal('Virtual Medical Scribe Services')" class="w-full py-2.5 px-4 bg-brandBlue text-white rounded-lg font-semibold hover:bg-cyan-800 transition text-sm">
+                        Request Service
+                    </button>
+                </div>
+            </div>
 
-  function loadSong(i) {
-    const song = songs[i];
-    title.textContent = song.title;
-    artist.textContent = song.artist;
-    audio.src = song.src;
-    cover.style.backgroundImage = `url(${song.cover})`;
-    highlightActive();
-  }
+            <!-- Card 5 -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col">
+                <div class="h-48 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&auto=format&fit=crop&q=80" alt="Website Development" class="w-full h-full object-cover transform hover:scale-105 transition duration-500">
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-brandBlue mb-2">Website Development Services</h3>
+                        <p class="text-sm text-brandGray leading-relaxed">Custom healthcare website design built for speed, security, patient conversion, and seamless integration with your clinical portals.</p>
+                    </div>
+                    <button onclick="openModal('Website Development Services')" class="w-full py-2.5 px-4 bg-brandBlue text-white rounded-lg font-semibold hover:bg-cyan-800 transition text-sm">
+                        Request Service
+                    </button>
+                </div>
+            </div>
 
-  function playSong() {
-    audio.play();
-    playBtn.textContent = "⏸";
-  }
+            <!-- Card 6 -->
+            <div class="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100 flex flex-col">
+                <div class="h-48 overflow-hidden">
+                    <img src="https://images.unsplash.com/photo-1432888498266-38ffec3eaf0a?w=800&auto=format&fit=crop&q=80" alt="SEO Marketing" class="w-full h-full object-cover transform hover:scale-105 transition duration-500">
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <div>
+                        <h3 class="text-xl font-bold text-brandBlue mb-2">SEO Marketing</h3>
+                        <p class="text-sm text-brandGray leading-relaxed">Dominate local healthcare search results and attract high-value patient appointments with structured search engine optimization.</p>
+                    </div>
+                    <button onclick="openModal('SEO Marketing')" class="w-full py-2.5 px-4 bg-brandBlue text-white rounded-lg font-semibold hover:bg-cyan-800 transition text-sm">
+                        Request Service
+                    </button>
+                </div>
+            </div>
 
-  function pauseSong() {
-    audio.pause();
-    playBtn.textContent = "▶";
-  }
+        </div>
+    </section>
 
-  playBtn.addEventListener("click", () => {
-    audio.paused ? playSong() : pauseSong();
-  });
+    <!-- 5. Interactive Stat Tabs Section -->
+    <section class="py-20 bg-white border-t border-gray-100">
+        <div class="max-w-5xl mx-auto px-4 text-center space-y-8">
+            <h2 class="text-3xl sm:text-4xl font-bold text-brandBlue">Turning Numbers into Practice Performance</h2>
+            
+            <!-- Tab Controls -->
+            <div class="flex justify-center space-x-2 sm:space-x-4 border-b border-gray-200 pb-4">
+                <button onclick="switchStatTab('revenue')" id="tab-revenue" class="stat-tab-btn px-6 py-2.5 rounded-full font-bold text-sm bg-brandBlue text-white transition">
+                    Revenue Metrics
+                </button>
+                <button onclick="switchStatTab('workflow')" id="tab-workflow" class="stat-tab-btn px-6 py-2.5 rounded-full font-bold text-sm bg-gray-100 text-brandGray hover:bg-gray-200 transition">
+                    Workflow Metrics
+                </button>
+                <button onclick="switchStatTab('compliance')" id="tab-compliance" class="stat-tab-btn px-6 py-2.5 rounded-full font-bold text-sm bg-gray-100 text-brandGray hover:bg-gray-200 transition">
+                    Compliance Metrics
+                </button>
+            </div>
 
-  nextBtn.onclick = () => {
-    index = (index + 1) % songs.length;
-    loadSong(index);
-    playSong();
-  };
+            <!-- Tab Content Display Grid -->
+            <div id="stat-cards-container" class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-6">
+                <!-- Injected via JavaScript -->
+            </div>
+        </div>
+    </section>
 
-  prevBtn.onclick = () => {
-    index = (index - 1 + songs.length) % songs.length;
-    loadSong(index);
-    playSong();
-  };
+    <!-- 6. Tech Partners -->
+    <section class="py-12 bg-gray-50 border-y border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <h3 class="text-xs font-bold uppercase tracking-widest text-brandGray mb-8">Integrated With Major Healthcare Software</h3>
+            <div class="flex flex-wrap justify-center items-center gap-8 sm:gap-12 opacity-80 text-xl font-extrabold text-brandBlue">
+                <span>Epic</span>
+                <span>Cerner</span>
+                <span>AthenaHealth</span>
+                <span>Kareo</span>
+                <span>eClinicalWorks</span>
+                <span>AdvancedMD</span>
+            </div>
+        </div>
+    </section>
 
-  audio.addEventListener("timeupdate", () => {
-    const { duration, currentTime } = audio;
-    if (duration) {
-      progress.style.width = (currentTime / duration) * 100 + "%";
-      currentTimeEl.textContent = formatTime(currentTime);
-      durationEl.textContent = formatTime(duration);
-    }
-  });
+    <!-- 7. Maximize Revenue Banner -->
+    <section class="bg-brandBlue text-white py-16 px-4 text-center">
+        <div class="max-w-4xl mx-auto space-y-6">
+            <h2 class="text-3xl sm:text-4xl font-bold">Maximize Practice Revenue & Operating Efficiency</h2>
+            <p class="text-lg font-light text-cyan-50">Discover how much uncollected revenue your practice can recover this quarter.</p>
+            <button onclick="openModal('Revenue Audit')" class="bg-white text-brandBlue px-8 py-3.5 rounded-full font-bold text-base shadow-lg hover:bg-gray-100 transition">
+                Request Free Practice Audit
+            </button>
+        </div>
+    </section>
 
-  function formatTime(time) {
-    const min = Math.floor(time / 60);
-    const sec = Math.floor(time % 60);
-    return `${min}:${sec < 10 ? '0' + sec : sec}`;
-  }
+    <!-- 8. Benefits Section -->
+    <section id="benefits" class="py-20 bg-white">
+        <div class="max-w-5xl mx-auto px-4 space-y-12">
+            <div class="text-center space-y-2">
+                <h2 class="text-3xl font-bold text-brandBlue">Why Practices Choose MedServices Pro</h2>
+                <p class="text-gray-600">Built specifically for healthcare providers seeking operational reliability</p>
+            </div>
 
-  progressContainer.onclick = (e) => {
-    const width = progressContainer.clientWidth;
-    audio.currentTime = (e.offsetX / width) * audio.duration;
-  };
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg border-l-4 border-brandBlue">
+                    <span class="text-2xl text-brandBlue font-bold">✓</span>
+                    <span class="text-base font-medium text-brandGray">Faster reimbursement cycle times & reduced AR days</span>
+                </div>
+                <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg border-l-4 border-brandBlue">
+                    <span class="text-2xl text-brandBlue font-bold">✓</span>
+                    <span class="text-base font-medium text-brandGray">Strict HIPAA compliance and multi-layer data security</span>
+                </div>
+                <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg border-l-4 border-brandBlue">
+                    <span class="text-2xl text-brandBlue font-bold">✓</span>
+                    <span class="text-base font-medium text-brandGray">Dedicated account manager for transparent communication</span>
+                </div>
+                <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg border-l-4 border-brandBlue">
+                    <span class="text-2xl text-brandBlue font-bold">✓</span>
+                    <span class="text-base font-medium text-brandGray">Up to 60% savings compared to in-house staffing costs</span>
+                </div>
+                <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg border-l-4 border-brandBlue">
+                    <span class="text-2xl text-brandBlue font-bold">✓</span>
+                    <span class="text-base font-medium text-brandGray">Custom analytics dashboards and monthly performance reviews</span>
+                </div>
+                <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg border-l-4 border-brandBlue">
+                    <span class="text-2xl text-brandBlue font-bold">✓</span>
+                    <span class="text-base font-medium text-brandGray">Transparent pricing models with clear ROI tracking</span>
+                </div>
+            </div>
+        </div>
+    </section>
 
-  volume.oninput = () => {
-    audio.volume = volume.value;
-  };
+    <!-- 9. Billing Workflow Section -->
+    <section class="py-20 bg-gray-100">
+        <div class="max-w-6xl mx-auto px-4 space-y-12">
+            <h2 class="text-3xl font-bold text-brandBlue text-center">Four-Step Medical Billing Workflow</h2>
 
-  audio.onended = () => nextBtn.click(); // autoplay
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-3">
+                    <h3 class="text-lg font-bold text-brandBlue">1. Intake & Scrubbing</h3>
+                    <p class="text-sm text-brandGray leading-relaxed">Demographic and eligibility validation to prevent immediate rejections.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-3">
+                    <h3 class="text-lg font-bold text-brandBlue">2. Coding Review</h3>
+                    <p class="text-sm text-brandGray leading-relaxed">Certified coders align diagnoses and procedures for optimal compliance.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-3">
+                    <h3 class="text-lg font-bold text-brandBlue">3. Claim Submission</h3>
+                    <p class="text-sm text-brandGray leading-relaxed">Electronic batch clearinghouse submission for immediate processing.</p>
+                </div>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 space-y-3">
+                    <h3 class="text-lg font-bold text-brandBlue">4. Payment Posting</h3>
+                    <p class="text-sm text-brandGray leading-relaxed">Reconciliation of ERA payments and prompt follow-up on remaining balances.</p>
+                </div>
+            </div>
+        </div>
+    </section>
 
-  function loadPlaylist() {
-    songs.forEach((song, i) => {
-      const div = document.createElement("div");
-      div.classList.add("playlist-item");
-      div.textContent = `${song.title} - ${song.artist}`;
-      div.onclick = () => {
-        index = i;
-        loadSong(index);
-        playSong();
-      };
-      playlist.appendChild(div);
-    });
-  }
+    <!-- 10. Strategic Tabs Section -->
+    <section class="py-20 bg-white">
+        <div class="max-w-4xl mx-auto px-4 space-y-8">
+            <h2 class="text-3xl font-bold text-brandBlue text-center">Strategic Operational Pillars</h2>
 
-  function highlightActive() {
-    document.querySelectorAll(".playlist-item").forEach((el, i) => {
-      el.classList.toggle("active", i === index);
-    });
-  }
+            <div class="flex border-b border-gray-200">
+                <button onclick="switchStrategyTab(0)" id="strat-tab-0" class="strategy-tab-btn flex-1 py-4 text-center font-bold text-sm sm:text-base border-b-2 border-brandBlue text-brandBlue transition">
+                    Revenue Cycle
+                </button>
+                <button onclick="switchStrategyTab(1)" id="strat-tab-1" class="strategy-tab-btn flex-1 py-4 text-center font-bold text-sm sm:text-base border-b-2 border-transparent text-brandGray hover:text-brandBlue transition">
+                    Credentialing
+                </button>
+                <button onclick="switchStrategyTab(2)" id="strat-tab-2" class="strategy-tab-btn flex-1 py-4 text-center font-bold text-sm sm:text-base border-b-2 border-transparent text-brandGray hover:text-brandBlue transition">
+                    Virtual Staffing
+                </button>
+            </div>
 
-  loadSong(index);
-  loadPlaylist();
-</script>
+            <div id="strategy-content-box" class="p-8 bg-gray-50 rounded-2xl border border-gray-200 leading-relaxed text-brandGray text-lg">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </section>
 
+    <!-- 11. Stats Counter Section -->
+    <section class="bg-brandGray text-white py-16">
+        <div class="max-w-6xl mx-auto px-4 grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+            <div class="space-y-1">
+                <div class="text-3xl sm:text-4xl font-extrabold text-cyan-400">98%</div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-gray-300">Coding Accuracy</div>
+            </div>
+            <div class="space-y-1">
+                <div class="text-3xl sm:text-4xl font-extrabold text-cyan-400">15+</div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-gray-300">Years Experience</div>
+            </div>
+            <div class="space-y-1">
+                <div class="text-3xl sm:text-4xl font-extrabold text-cyan-400">500+</div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-gray-300">Provider Clients</div>
+            </div>
+            <div class="space-y-1">
+                <div class="text-3xl sm:text-4xl font-extrabold text-cyan-400">30-45 Days</div>
+                <div class="text-xs font-semibold uppercase tracking-wider text-gray-300">Avg. Credentialing</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 12. Testimonials -->
+    <section class="py-20 bg-gray-50">
+        <div class="max-w-5xl mx-auto px-4 space-y-12 text-center">
+            <h2 class="text-3xl font-bold text-brandBlue">Trusted by Healthcare Providers</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white p-8 rounded-xl shadow-md border border-gray-200 text-left space-y-4">
+                    <p class="text-brandGray italic leading-relaxed">
+                        "MedServices Pro completely turned around our billing department. Claim denials dropped significantly within the first two months, and our cash flow is more predictable than ever."
+                    </p>
+                    <div>
+                        <h4 class="font-bold text-brandBlue">Dr. Sarah Jenkins, MD</h4>
+                        <p class="text-xs text-gray-500">Internal Medicine Practice Director</p>
+                    </div>
+                </div>
+
+                <div class="bg-white p-8 rounded-xl shadow-md border border-gray-200 text-left space-y-4">
+                    <p class="text-brandGray italic leading-relaxed">
+                        "Our assigned virtual scribes have cleared hours off my daily chart preparation. I finish notes before leaving the clinic and spend far more focused time with each patient."
+                    </p>
+                    <div>
+                        <h4 class="font-bold text-brandBlue">Dr. Mark Thorne, DO</h4>
+                        <p class="text-xs text-gray-500">Family Medicine Practitioner</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 13. Consultation Form Modal -->
+    <div id="consultation-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 sm:p-8 relative space-y-6">
+            <button onclick="closeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-600 text-2xl font-bold">
+                ✕
+            </button>
+
+            <div>
+                <h3 class="text-2xl font-bold text-brandBlue">Schedule a Practice Consultation</h3>
+                <p class="text-sm text-gray-500">Provide details below to receive a customized service quote.</p>
+            </div>
+
+            <form onsubmit="handleFormSubmit(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-brandBlue uppercase mb-1">Full Name *</label>
+                    <input required type="text" placeholder="Dr. Jane Doe" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brandBlue text-sm">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-brandBlue uppercase mb-1">Email Address *</label>
+                        <input required type="email" placeholder="jane@clinic.com" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brandBlue text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-brandBlue uppercase mb-1">Phone Number *</label>
+                        <input required type="tel" placeholder="(555) 000-0000" class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brandBlue text-sm">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-brandBlue uppercase mb-1">Service Required *</label>
+                    <select id="modal-service-select" required class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brandBlue text-sm text-brandGray">
+                        <option value="">Select a service</option>
+                        <option value="Billing and Coding Services">Billing and Coding Services</option>
+                        <option value="Credentialing Services">Credentialing Services</option>
+                        <option value="Virtual Assistant Services">Virtual Assistant Services</option>
+                        <option value="Virtual Medical Scribe Services">Virtual Medical Scribe Services</option>
+                        <option value="Website Development Services">Website Development Services</option>
+                        <option value="SEO Marketing">SEO Marketing</option>
+                        <option value="Revenue Audit">Revenue Audit</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-brandBlue uppercase mb-1">Message / Requirements</label>
+                    <textarea rows="3" placeholder="Tell us about your practice volume or specific challenges..." class="w-full px-4 py-3 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-brandBlue text-sm"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-3.5 bg-brandBlue text-white font-bold rounded-lg shadow hover:bg-cyan-800 transition">
+                    Submit Consultation Request
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- 14. Footer Banner -->
+    <section class="bg-gray-200 py-12 px-4 text-center border-t border-gray-300">
+        <div class="max-w-3xl mx-auto space-y-4">
+            <h3 class="text-2xl font-bold text-brandBlue">Ready to Streamline Your Healthcare Practice?</h3>
+            <p class="text-sm text-brandGray">Speak with our clinical operations experts today for tailored support plans.</p>
+            <button onclick="openModal()" class="px-8 py-3 bg-brandBlue text-white font-bold rounded-full hover:bg-cyan-800 transition">
+                Contact Our Specialists
+            </button>
+        </div>
+    </section>
+
+    <!-- 15. Footer -->
+    <footer id="contact" class="bg-gray-900 text-gray-400 py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-10">
+            <div class="space-y-4">
+                <div class="flex items-center space-x-2 text-white font-bold text-xl">
+                    <span>⚕️</span>
+                    <span>MedServices Pro</span>
+                </div>
+                <p class="text-xs leading-relaxed text-gray-400">
+                    Delivering high-performance healthcare support, revenue cycle management, virtual scribing, and practice growth marketing.
+                </p>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold text-sm uppercase mb-4 tracking-wider">Client Services</h4>
+                <ul class="space-y-2 text-xs">
+                    <li><button onclick="openModal('Billing and Coding Services')" class="hover:text-cyan-400 transition">Billing and Coding Services</button></li>
+                    <li><button onclick="openModal('Credentialing Services')" class="hover:text-cyan-400 transition">Credentialing Services</button></li>
+                    <li><button onclick="openModal('Virtual Assistant Services')" class="hover:text-cyan-400 transition">Virtual Assistant Services</button></li>
+                    <li><button onclick="openModal('Virtual Medical Scribe Services')" class="hover:text-cyan-400 transition">Virtual Medical Scribe Services</button></li>
+                    <li><button onclick="openModal('Website Development Services')" class="hover:text-cyan-400 transition">Website Development Services</button></li>
+                    <li><button onclick="openModal('SEO Marketing')" class="hover:text-cyan-400 transition">SEO Marketing</button></li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold text-sm uppercase mb-4 tracking-wider">Contact Us</h4>
+                <ul class="space-y-2 text-xs">
+                    <li>Email: info@medservicespro.com</li>
+                    <li>Phone: +1-800-123-4567</li>
+                    <li>Hours: Mon - Fri, 9 AM - 6 PM EST</li>
+                    <li>Location: 123 Medical Plaza Drive, ST 12345</li>
+                </ul>
+            </div>
+
+            <div>
+                <h4 class="text-white font-bold text-sm uppercase mb-4 tracking-wider">Compliance</h4>
+                <p class="text-xs leading-relaxed">
+                    Fully HIPAA Compliant | Encrypted Data Transmission | BAA Agreements Standard across all contracts.
+                </p>
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto px-4 mt-12 pt-6 border-t border-gray-800 text-center text-xs text-gray-500">
+            © 2026 MedServices Pro. All rights reserved. Privacy Policy | Terms of Service
+        </div>
+    </footer>
+
+    <!-- JavaScript Interactivity Logic -->
+    <script>
+        // Stat Tab Data
+        const statData = {
+            revenue: [
+                { label: 'Revenue Growth', value: '+35%' },
+                { label: 'Clean Claim Rate', value: '98%' },
+                { label: 'AR Days Reduced', value: '18 Days' }
+            ],
+            workflow: [
+                { label: 'Time Saved Daily', value: '3.5 Hrs' },
+                { label: 'Chart Completeness', value: '100%' },
+                { label: 'Patient Satisfaction', value: '96%' }
+            ],
+            compliance: [
+                { label: 'Audit Compliance', value: '99.9%' },
+                { label: 'Credential Approval', value: '100%' },
+                { label: 'HIPAA Standard', value: 'Pass' }
+            ]
+        };
+
+        // Strategy Tab Data
+        const strategyData = [
+            'We deploy proactive claims scrubbing alongside aggressive denial follow-ups. Every uncollected claim is audited to permanently remove root-cause billing issues.',
+            'Continuous profile updates across CAQH, NPI registries, and insurance databases ensure continuous network enrollment and prevent reimbursement holds.',
+            'Our dedicated scribes and virtual assistants integrate cleanly into your existing workflows, using your preferred communication tools and EHR platforms.'
+        ];
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // Modal Controls
+        function openModal(serviceName = '') {
+            const modal = document.getElementById('consultation-modal');
+            const select = document.getElementById('modal-service-select');
+            
+            if (serviceName) {
+                select.value = serviceName;
+            }
+            
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('consultation-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleFormSubmit(e) {
+            e.preventDefault();
+            alert('Thank you! Your request has been received. Our specialists will reach out shortly.');
+            closeModal();
+        }
+
+        // Stat Tabs Switcher
+        function switchStatTab(tabKey) {
+            // Update button styles
+            document.querySelectorAll('.stat-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-brandBlue', 'text-white');
+                btn.classList.add('bg-gray-100', 'text-brandGray');
+            });
+            
+            const activeBtn = document.getElementById(`tab-${tabKey}`);
+            activeBtn.classList.add('bg-brandBlue', 'text-white');
+            activeBtn.classList.remove('bg-gray-100', 'text-brandGray');
+
+            // Render cards
+            const container = document.getElementById('stat-cards-container');
+            container.innerHTML = statData[tabKey].map(stat => `
+                <div class="p-8 bg-gray-50 rounded-xl border border-gray-200 text-center space-y-2 shadow-sm">
+                    <div class="text-4xl font-extrabold text-brandBlue">${stat.value}</div>
+                    <div class="text-sm font-semibold text-brandGray uppercase tracking-wide">${stat.label}</div>
+                </div>
+            `).join('');
+        }
+
+        // Strategy Tabs Switcher
+        function switchStrategyTab(index) {
+            document.querySelectorAll('.strategy-tab-btn').forEach((btn, i) => {
+                if (i === index) {
+                    btn.classList.add('border-brandBlue', 'text-brandBlue');
+                    btn.classList.remove('border-transparent', 'text-brandGray');
+                } else {
+                    btn.classList.remove('border-brandBlue', 'text-brandBlue');
+                    btn.classList.add('border-transparent', 'text-brandGray');
+                }
+            });
+
+            document.getElementById('strategy-content-box').innerText = strategyData[index];
+        }
+
+        // Initialize Defaults on Load
+        window.addEventListener('DOMContentLoaded', () => {
+            switchStatTab('revenue');
+            switchStrategyTab(0);
+        });
+    </script>
 </body>
 </html>
